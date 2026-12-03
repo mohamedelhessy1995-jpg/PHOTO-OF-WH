@@ -1159,6 +1159,7 @@ input[type=text],input[type=number]{width:100%;min-width:0;min-height:46px;paddi
   }
   var lastShareErr='';
   function shareFiles(list){
+    var auto=!!shareFiles.auto;shareFiles.auto=false;
     lastShareErr='';
     try{
       var fs=list.map(function(x){return new File([x.blob],x.name,{type:x.type||x.blob.type})});
@@ -1169,6 +1170,7 @@ input[type=text],input[type=number]{width:100%;min-width:0;min-height:46px;paddi
       }
       return navigator.share({files:fs}).then(function(){return 'shared'},function(e){
         if(e&&e.name==='AbortError')return 'cancelled';
+        if(e&&e.name==='NotAllowedError'&&auto)return 'needtap';
         lastShareErr=(e&&e.name||'خطأ')+': '+(e&&e.message||'');return 'unsupported';
       });
     }catch(e){lastShareErr=(e&&e.name||'خطأ')+': '+(e&&e.message||'')}
@@ -1328,10 +1330,17 @@ input[type=text],input[type=number]{width:100%;min-width:0;min-height:46px;paddi
   }
   /* the whole store goes out in one share: every card is its own picture (its own WhatsApp message), then the videos */
   function hint(t,cls){var h=$('shareHint');h.textContent=t;h.className='hint'+(cls?' '+cls:'')}
-  function sendPrepared(P){
+  function sendPrepared(P,fromTap){
     var vids=P.videos||[],split=$('splitVid').checked&&vids.length>0;
     var files=split?P.cards:P.cards.concat(vids);
+    shareFiles.auto=!fromTap;
     shareFiles(files).then(function(r){
+      if(r==='needtap'){
+        /* the cards took a moment to draw, so the browser no longer counts this as a tap: keep them ready and ask for one more tap instead of failing */
+        hint('الكروت جاهزة. اضغط «إرسال المخزن كله على واتساب» مرة واحدة تاني وهتفتح قائمة المشاركة.','ok');
+        $('shareBtn').scrollIntoView({behavior:'smooth',block:'center'});
+        return;
+      }
       if(r==='shared'){
         P.imgSent=true;if(!split)P.vidSent=true;
         if(split&&!P.vidSent){$('shareVid').hidden=false;hint('تم تسليم الصور لواتساب. دلوقتي اضغط «الخطوة 2: إرسال الفيديو».','ok')}
@@ -1388,7 +1397,7 @@ input[type=text],input[type=number]{width:100%;min-width:0;min-height:46px;paddi
   });
   $('sendTot').addEventListener('click',function(){startSend({idx:[],all:false,totals:true,totalsOnly:true})});
   $('saveBtn').addEventListener('click',function(){startSend({idx:pickedIdx(),all:allPicked(),totals:$('showTotals').checked})});
-  $('shareBtn').addEventListener('click',function(){if(state.prepared)sendPrepared(state.prepared)});
+  $('shareBtn').addEventListener('click',function(){if(state.prepared)sendPrepared(state.prepared,true)});
   $('saveVid').addEventListener('click',function(){var P=state.prepared;if(P&&P.videos&&P.videos.length)saveAll(P.videos)});
   $('resave').addEventListener('click',function(){if(state.prepared)saveAll(preparedFiles(state.prepared))});
   $('doneBtn').addEventListener('click',function(){if(state.prepared)finishStore(state.prepared)});
