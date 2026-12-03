@@ -888,9 +888,9 @@ input[type=text],input[type=number]{width:100%;min-width:0;min-height:46px;paddi
     function rowsOf(n){return XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,defval:'',raw:true})}
     var out={stores:{},w:[],disc2:25,disc3:35},R=rowsOf(pick(/استيعاب/,0)),h=(R[0]||[]).map(str);
     function col(re,d){for(var i=0;i<h.length;i++)if(re.test(h[i]))return i;return d}
-    var cA=col(/المساحة/,1),cC=col(/المعتمد/,3),cR=col(/وزن المرجع/,4);
+    var cA=col(/المساحة/,1),cC=col(/المعتمد/,-1),cR=col(/وزن المرجع/,-1),areaMode=(cC<0);out.mode=areaMode?'area':'cap';var cW=col(/^العرض/,-1),cL=col(/^الطول/,-1);
     for(var i=1;i<R.length;i++){
-      var k=str(R[i][0]),a=num(R[i][cA]),c=num(R[i][cC]),rf=num(R[i][cR]);
+      var k=str(R[i][0]),a=num(R[i][cA]);if(areaMode&&!(a>0)&&cW>=0&&cL>=0){var ww=num(R[i][cW]),ll=num(R[i][cL]);if(ww>0&&ll>0)a=ww*ll}var c=areaMode?(a>0?a*6:null):num(R[i][cC]),rf=cR>=0?num(R[i][cR]):null;
       if(!k||c==null||c<=0||/الوزن النسبي/.test(k))continue;
       out.stores[k]={area:a,cap:c,ref:rf>0?rf:6};
     }
@@ -920,13 +920,21 @@ input[type=text],input[type=number]{width:100%;min-width:0;min-height:46px;paddi
     if(sel==='1'||sel==='2'||sel==='3')n=parseInt(sel,10);
     else{var seen={};act.forEach(function(r){seen[sel==='type'?nz(r.cargo):[r.cargo,r.client,r.vessel,r.factory].map(nz).join('|')]=1});n=Object.keys(seen).length}
     var d=n>=3?CAPCFG.disc3:(n===2?CAPCFG.disc2:0),f=1-d/100,Q=0,occ=0,unk={},cap;
+    if(CAPCFG.mode==='area'&&info.area>0){
+      /* area method: capacity = current tons + (store area - area taken by current cargo) x (1 - discount) x mixed weight */
+      var sd=0;
+      act.forEach(function(r){var cw=cargoW(r.cargo,info);if(!cw.known&&r.cargo)unk[r.cargo]=1;Q+=r.qty;sd+=r.qty/cw.w});
+      if(Q>0&&sd>0){var wm=Q/sd;cap=Q+Math.max(0,info.area-sd)*f*wm}
+      else{var fi=rows.filter(function(r){return !r.gone&&r.cargo})[0];cap=info.area*(fi?cargoW(fi.cargo,info).w:info.ref)}
+    }else{
     act.forEach(function(r){var cw=cargoW(r.cargo,info);if(!cw.known&&r.cargo)unk[r.cargo]=1;var ci=info.cap*cw.w/info.ref*f;Q+=r.qty;occ+=r.qty/ci});
     if(Q>0&&occ>0)cap=Q/occ;
     else{var first=rows.filter(function(r){return !r.gone&&r.cargo})[0];cap=info.cap*(first?cargoW(first.cargo,info).w:info.ref)/info.ref*f}
+    }
     var cv=r3(cap);if($('cap').value!==cv)$('cap').value=cv;
     var u=Object.keys(unk);
     note.hidden=false;
-    note.textContent='الاستيعاب محسوب: المعتمد '+r3(Math.round(info.cap))+' · '+(n||0)+' بضاعة'+(d?' · خصم '+d+'%':'')+(u.length?' · وزن غير معروف لـ '+u.join('، ')+' (اتحسب بوزن المرجع)':'');
+    note.textContent=(CAPCFG.mode==='area'?'الاستيعاب محسوب بطريقة المساحة: المساحة '+r3(Math.round(info.area))+' م² · ':'الاستيعاب محسوب: المعتمد '+r3(Math.round(info.cap))+' · ')+(n||0)+' بضاعة'+(d?' · خصم '+d+'%':'')+(u.length?' · وزن غير معروف لـ '+u.join('، ')+' (اتحسب بوزن المرجع)':'');
   }
   var PARSE_V=7;
   function fdb(){return new Promise(function(res,rej){try{var q=indexedDB.open('store-photos-file',1);q.onupgradeneeded=function(){q.result.createObjectStore('f')};q.onsuccess=function(){res(q.result)};q.onerror=function(){rej(q.error)}}catch(e){rej(e)}})}
