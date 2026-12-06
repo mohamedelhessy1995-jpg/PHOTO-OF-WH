@@ -865,7 +865,7 @@ input[type=text],input[type=number]{width:100%;min-width:0;min-height:46px;paddi
   }
   /* the sheet's capacity and area columns are links to another workbook and turn into #REF! when the link breaks;
      keep the last good values per store (built-in list from the 07-11-2026 sheet, updated from every sheet that has them) */
-  var DEF_CAPS={"1":{"cap":16666.667,"area":2750},"2":{"cap":31746.032,"area":5000},"3":{"cap":20000,"area":3000},"4":{"cap":12000,"area":1950},"5":{"cap":31746.032,"area":5000},"6":{"cap":31746.032,"area":5000},"7":{"cap":65000.0,"area":7500},"8":{"cap":35000,"area":5500},"9":{"cap":47000,"area":5787},"10":{"cap":32235.668,"area":5000},"11":{"cap":32235.668,"area":5000},"12":{"cap":32235.668,"area":5000},"13":{"cap":36724,"area":5164},"14":{"cap":32000,"area":5048},"15":{"cap":32000,"area":5049},"16":{"cap":33000,"area":4500},"17":{"cap":37589,"area":4500},"18":{"cap":37589,"area":3880},"19":{"cap":27000,"area":4500},"21":{"cap":27000,"area":4500},"22":{"cap":20000,"area":4750},"23":{"cap":20000,"area":6365},"24":{"cap":15000,"area":2450},"26":{"cap":13022.75,"area":3360},"27":{"cap":11000,"area":3360},"28":{"cap":11000,"area":3483},"29":{"cap":17329.38,"area":3745},"30":{"cap":20000,"area":4704},"31":{"cap":10533.47,"area":1960},"32":{"cap":17000,"area":2940},"50":{"cap":21462,"area":3577},"51":{"cap":20940,"area":3490},"52":{"cap":20598,"area":3375},"100":{"cap":39000,"area":6500},"101":{"cap":24600,"area":4028},"102":{"cap":24600,"area":4000},"103":{"cap":24600,"area":4000},"104":{"cap":30750,"area":7635},"105":{"cap":46955,"area":4992},"الحرة 1":{"cap":27130,"area":3630},"الحرة 2":{"cap":13530,"area":1666},"ساحة الميناء النهرى":{"cap":200000,"area":19500},"ساحة موبكو":{"cap":41925,"area":3000}};
+  var DEF_CAPS={"1":{"area":2750,"cap":16500},"2":{"area":4950,"cap":28463},"3":{"area":3000,"cap":18000},"4":{"area":1950,"cap":11700},"5":{"area":4950,"cap":34650},"6":{"area":4950,"cap":44550},"7":{"area":7480,"cap":44880},"8":{"area":5500,"cap":33000},"9":{"area":5787,"cap":52083},"10":{"area":4950,"cap":29700},"11":{"area":4950,"cap":29700},"12":{"area":4950,"cap":29700},"13":{"area":4950,"cap":29700},"14":{"area":4950,"cap":29700},"15":{"area":4950,"cap":29700},"16":{"area":4500,"cap":27000},"17":{"area":4746,"cap":42714},"18":{"area":3875.9,"cap":34883},"19":{"area":4746,"cap":33222},"21":{"area":4428,"cap":26568},"22":{"area":4750,"cap":28500},"23":{"area":6365,"cap":36599},"24":{"area":2450,"cap":14088},"26":{"area":3360,"cap":30240},"27":{"area":3360,"cap":30240},"28":{"area":3483,"cap":20027},"29":{"area":3745,"cap":33705},"30":{"area":4704,"cap":42336},"31":{"area":1960,"cap":17640},"32":{"area":2940,"cap":26460},"50":{"area":3720,"cap":33480},"51":{"area":3471,"cap":20826},"52":{"area":3315,"cap":19890},"100":{"area":6500,"cap":39000},"101":{"area":4028,"cap":24168},"102":{"area":4000,"cap":24000},"103":{"area":3792,"cap":22752},"104":{"area":7680,"cap":46080},"105":{"area":4992,"cap":29952},"الحرة 1":{"area":3612.5,"cap":32513},"الحرة 2":{"area":1716,"cap":15444},"ساحة موبكو":{"area":3000,"cap":36000},"ساحة الميناء النهرى":{"area":19500,"cap":234000},"ساحة رصيف 12":{"area":7500,"cap":90000},"ساحة رصيف 16":{"area":9500,"cap":114000},"جلوبال":{"area":4000,"cap":24000}};
   function capKey(label){return storeNum(label)||String(label||'').trim()}
   function capsMem(){return lsGet('caps.v2',{})}
   function learnCaps(list){
@@ -888,11 +888,11 @@ input[type=text],input[type=number]{width:100%;min-width:0;min-height:46px;paddi
     function rowsOf(n){return XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,defval:'',raw:true})}
     var out={stores:{},w:[],disc2:25,disc3:35},R=rowsOf(pick(/استيعاب/,0)),h=(R[0]||[]).map(str);
     function col(re,d){for(var i=0;i<h.length;i++)if(re.test(h[i]))return i;return d}
-    var cA=col(/المساحة/,1),cC=col(/المعتمد/,-1),cR=col(/وزن المرجع/,-1),areaMode=(cC<0);out.mode=areaMode?'area':'cap';var cW=col(/^العرض/,-1),cL=col(/^الطول/,-1);
+    var cA=col(/المساحة/,1),cE=col(/أقصى استيعاب بدون بضاعة/,-1),cC=col(/المعتمد/,-1),cR=col(/وزن المرجع/,-1),areaMode=(cC<0);out.mode=areaMode?'area':'cap';var cW=col(/^العرض/,-1),cL=col(/^الطول/,-1);
     for(var i=1;i<R.length;i++){
       var k=str(R[i][0]),a=num(R[i][cA]);if(areaMode&&!(a>0)&&cW>=0&&cL>=0){var ww=num(R[i][cW]),ll=num(R[i][cL]);if(ww>0&&ll>0)a=ww*ll}var c=areaMode?(a>0?a*6:null):num(R[i][cC]),rf=cR>=0?num(R[i][cR]):null;
       if(!k||c==null||c<=0||/الوزن النسبي/.test(k))continue;
-      out.stores[k]={area:a,cap:c,ref:rf>0?rf:6};
+      var em=cE>=0?num(R[i][cE]):null;out.stores[k]={area:a,cap:c,ref:rf>0?rf:6,emp:em>0?em:null};
     }
     var W=rowsOf(pick(/الأوزان|الاوزان/,2)),wh=(W[0]||[]).map(str),wc=4;
     for(var j=0;j<wh.length;j++)if(/المستخدم/.test(wh[j]))wc=j;
@@ -919,12 +919,13 @@ input[type=text],input[type=number]{width:100%;min-width:0;min-height:46px;paddi
     var sel=$('ncSel').value,n;
     if(sel==='1'||sel==='2'||sel==='3')n=parseInt(sel,10);
     else{var seen={};act.forEach(function(r){seen[sel==='type'?nz(r.cargo):[r.cargo,r.client,r.vessel,r.factory].map(nz).join('|')]=1});n=Object.keys(seen).length}
-    var d=n>=3?CAPCFG.disc3:(n===2?CAPCFG.disc2:0),f=1-d/100,Q=0,occ=0,unk={},cap;
+    var d=n>=3?CAPCFG.disc3:(n===2?CAPCFG.disc2:0),f=1-d/100,Q=0,occ=0,unk={},cap,emp0=false;
     if(CAPCFG.mode==='area'&&info.area>0){
       /* area method: capacity = current tons + (store area - area taken by current cargo) x (1 - discount) x mixed weight */
       var sd=0;
       act.forEach(function(r){var cw=cargoW(r.cargo,info);if(!cw.known&&r.cargo)unk[r.cargo]=1;Q+=r.qty;sd+=r.qty/cw.w});
       if(Q>0&&sd>0){var wm=Q/sd;cap=Q+Math.max(0,info.area-sd)*f*wm}
+      else if(info.emp>0){cap=info.emp;emp0=true}
       else{var fi=rows.filter(function(r){return !r.gone&&r.cargo})[0];cap=info.area*(fi?cargoW(fi.cargo,info).w:info.ref)}
     }else{
     act.forEach(function(r){var cw=cargoW(r.cargo,info);if(!cw.known&&r.cargo)unk[r.cargo]=1;var ci=info.cap*cw.w/info.ref*f;Q+=r.qty;occ+=r.qty/ci});
@@ -935,6 +936,7 @@ input[type=text],input[type=number]{width:100%;min-width:0;min-height:46px;paddi
     var u=Object.keys(unk);
     note.hidden=false;
     note.textContent=(CAPCFG.mode==='area'?'الاستيعاب محسوب بطريقة المساحة: المساحة '+r3(Math.round(info.area))+' م² · ':'الاستيعاب محسوب: المعتمد '+r3(Math.round(info.cap))+' · ')+(n||0)+' بضاعة'+(d?' · خصم '+d+'%':'')+(u.length?' · وزن غير معروف لـ '+u.join('، ')+' (اتحسب بوزن المرجع)':'');
+    if(emp0)note.textContent+=' · مخزن فاضي: أقصى استيعاب بدون بضاعة (المتكامل)';
   }
   var PARSE_V=7;
   function fdb(){return new Promise(function(res,rej){try{var q=indexedDB.open('store-photos-file',1);q.onupgradeneeded=function(){q.result.createObjectStore('f')};q.onsuccess=function(){res(q.result)};q.onerror=function(){rej(q.error)}}catch(e){rej(e)}})}
