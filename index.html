@@ -862,9 +862,17 @@ input[type=text],input[type=number]{width:100%;min-width:0;min-height:46px;paddi
     }
     if(hr<0)return false;
     var iL=findIdx(H,reS),iK=findIdx(H,/CUSTOMER|CLIENT|عميل/),iV=findIdx(H,/VESSEL|SHIP|المركب|مركب|السفينة|الباخرة/),iG=findIdx(H,/CARGO|بضاع/),iQ=findIdx(H,/QTY|الكمية/),n0=out.length;
+    var lastL='';
     for(var r2=hr+1;r2<rows.length;r2++){
       var row=rows[r2],label=labelOf(row[iL]),client=clean(row[iK]),cargo=clean(row[iG]),vessel=iV>=0?clean(row[iV]):'';
-      if(!label||(!client&&!cargo)||/^(TOTAL|اجمالي|إجمالي)/i.test(toLatin(label).trim()))continue;
+      if(label&&/^(TOTAL|اجمالي|إجمالي)/i.test(toLatin(label).trim()))continue;
+      /* a store with several cargos has its number only on the first row (merged cells): the next rows belong to it */
+      if(!label){if(!(client||cargo)||!lastL)continue;label=lastL}else lastL=label;
+      if(!client&&!cargo){
+        /* an empty store has no customer or cargo, only the word EMPTY in the quantity column */
+        if(/^EMPTY$/i.test(str(row[iQ])))out.push({kind:'main',label:label,num:storeNum(label),qty:0,cap:null,cargo:'',client:'',vessel:'',own:true,iq:null,sheet:name});
+        continue;
+      }
       out.push({kind:'main',label:label,num:storeNum(label),qty:null,cap:null,cargo:cargo,client:client,vessel:vessel,own:true,iq:num(row[iQ]),sheet:name});
     }
     return out.length>n0;
